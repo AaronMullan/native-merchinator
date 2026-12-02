@@ -1,50 +1,49 @@
-# Welcome to your Expo app 👋
+# Native Merchinator
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A React Native (Expo) app for checking a band's merch sales at each stop of a tour from your phone, and sharing the numbers as an image.
 
-## Get started
+<!-- TODO: add a screenshot of the sales table screen (e.g. docs/screenshot.png) -->
 
-1. Install dependencies
+This is the mobile half of a pair of companion projects. The Next.js web dashboard, with sales forecasting and Square catalog management, is [merch-predictor](https://github.com/AaronMullan/merch-predictor).
 
-   ```bash
-   npm install
-   ```
+## Features
 
-2. Start the app
+- **Per-city sales table.** One row per merch item, showing current stock and units sold at each tour stop. Columns are sorted by show date, and each header shows the city, date and venue capacity.
+- **Share as image.** A share button captures the table as a PNG and opens the native share sheet.
+- **Light and dark mode.** Table rows and text follow the system color scheme.
+- **Runs on iOS, Android and web** through Expo.
 
-   ```bash
-   npx expo start
-   ```
+## Technical highlights
 
-In the output, you'll find options to open the app in a
+- **Screenshot-to-share pipeline.** `react-native-view-shot`'s `captureRef` renders the table view to a PNG, and `expo-sharing` hands the file to the OS share sheet (`app/(tabs)/test.tsx`).
+- **Configurable table component.** `components/Table.tsx` takes a list of column definitions (key, width, optional `renderHeader` function) plus row data, so the same component renders any tabular data with custom headers.
+- **Theme-aware styling.** Alternating row colors are picked from `useColorScheme()` with light and dark palettes chosen for contrast.
+- **Frozen-column table (in progress).** `components/StickyTable.tsx` keeps the item column fixed while city columns scroll horizontally, syncing vertical scroll between the two panes and measuring row heights with `onLayout` so they stay aligned. It is not used by a screen yet.
+- **File-based routing.** Screens live under `app/` and use Expo Router with a bottom tab navigator and typed routes.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Tech stack
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+- React Native 0.79, React 19, TypeScript
+- Expo SDK 53, Expo Router
+- react-native-view-shot, expo-sharing
+- react-native-reanimated, react-native-gesture-handler
+- ESLint (`eslint-config-expo`)
 
-## Get a fresh project
+## Status
 
-When you're ready, run:
+Early stage. The sales table is the only custom screen; the Home and Explore tabs are still the Expo starter screens. The app reads sample tour data from `data/merchandise.ts` and does not yet connect to Square. `data/square/` holds example catalog and customer seed files (fake data) in Square API format that the app does not use yet.
+
+## Running locally
+
+Requires Node.js 18+ and npm. No environment variables are needed.
 
 ```bash
-npm run reset-project
+git clone https://github.com/AaronMullan/native-merchinator.git
+cd native-merchinator
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+From the Expo CLI, press `i` for the iOS simulator, `a` for an Android emulator, `w` for the web, or scan the QR code with [Expo Go](https://expo.dev/go) on a device. The sales table is on the **Test** tab.
 
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Lint with `npm run lint`.
