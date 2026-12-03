@@ -2,7 +2,9 @@
 
 A React Native (Expo) app for checking a band's merch sales at each stop of a tour from your phone, and sharing the numbers as an image.
 
-<!-- TODO: add a screenshot of the sales table screen (e.g. docs/screenshot.png) -->
+![Per-city merchandise sales table: one row per item with stock and units sold at each tour stop, columns showing city, date and venue capacity, plus a share button](docs/screenshots/sales-table.png)
+
+<sub>Screenshot from the Expo web build at tablet width; on a phone the city columns scroll horizontally.</sub>
 
 This is the mobile half of a pair of companion projects. The Next.js web dashboard, with sales forecasting and Square catalog management, is [merch-predictor](https://github.com/AaronMullan/merch-predictor).
 
@@ -15,11 +17,11 @@ This is the mobile half of a pair of companion projects. The Next.js web dashboa
 
 ## Technical highlights
 
-- **Screenshot-to-share pipeline.** `react-native-view-shot`'s `captureRef` renders the table view to a PNG, and `expo-sharing` hands the file to the OS share sheet (`app/(tabs)/test.tsx`).
+- **Screenshot-to-share pipeline.** `react-native-view-shot`'s `captureRef` renders the table view to a PNG, and `expo-sharing` hands the file to the OS share sheet (`app/index.tsx`).
 - **Configurable table component.** `components/Table.tsx` takes a list of column definitions (key, width, optional `renderHeader` function) plus row data, so the same component renders any tabular data with custom headers.
 - **Theme-aware styling.** Alternating row colors are picked from `useColorScheme()` with light and dark palettes chosen for contrast.
 - **Frozen-column table (in progress).** `components/StickyTable.tsx` keeps the item column fixed while city columns scroll horizontally, syncing vertical scroll between the two panes and measuring row heights with `onLayout` so they stay aligned. It is not used by a screen yet.
-- **File-based routing.** Screens live under `app/` and use Expo Router with a bottom tab navigator and typed routes.
+- **File-based routing.** Screens live under `app/` and use Expo Router with typed routes.
 
 ## Tech stack
 
@@ -31,7 +33,7 @@ This is the mobile half of a pair of companion projects. The Next.js web dashboa
 
 ## Status
 
-Early stage. The sales table is the only custom screen; the Home and Explore tabs are still the Expo starter screens. The app reads sample tour data from `data/merchandise.ts` and does not yet connect to Square. `data/square/` holds example catalog and customer seed files (fake data) in Square API format that the app does not use yet.
+Early stage. The sales table is the app's only screen. The app reads sample tour data from `data/merchandise.ts` and does not yet connect to Square. `data/square/` holds example catalog and customer seed files (fake data) in Square API format that the app does not use yet.
 
 ## Running locally
 
@@ -44,6 +46,6 @@ npm install
 npx expo start
 ```
 
-From the Expo CLI, press `i` for the iOS simulator, `a` for an Android emulator, `w` for the web, or scan the QR code with [Expo Go](https://expo.dev/go) on a device. The sales table is on the **Test** tab.
+From the Expo CLI, press `i` for the iOS simulator, `a` for an Android emulator, `w` for the web, or scan the QR code with [Expo Go](https://expo.dev/go) on a device.
 
 Lint with `npm run lint`.

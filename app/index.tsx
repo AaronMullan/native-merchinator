@@ -8,16 +8,14 @@ import { captureRef } from "react-native-view-shot";
 import { Column, Table } from "@/components/Table";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
-import { useBottomTabOverflow } from "@/components/ui/TabBarBackground";
 import { merchandise, cities as unsortedCities } from "@/data/merchandise";
 import { abbreviateCityName } from "@/utils/abbreviateCityName";
 
 // Sort cities by date ascending
 const cities = [...unsortedCities].sort((a, b) => a.date.localeCompare(b.date));
 
-export default function TestScreen() {
+export default function SalesScreen() {
   const tableRef = useRef<View>(null);
-  const bottomTabHeight = useBottomTabOverflow();
 
   // Table columns: first column is 'Item', second is 'Stock', then one for each city (sorted)
   const columns: Column[] = [
@@ -80,12 +78,7 @@ export default function TestScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ScrollView
-        contentContainerStyle={[
-          styles.scrollContent,
-          { paddingBottom: bottomTabHeight + 4 },
-        ]}
-      >
+      <ScrollView contentContainerStyle={styles.scrollContent}>
         <ThemedView style={styles.container}>
           <ThemedText type="title">Per-City Merchandise Sales</ThemedText>
           <ScrollView
