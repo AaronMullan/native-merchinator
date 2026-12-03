@@ -2,7 +2,9 @@
 
 A React Native (Expo) app for checking a band's merch sales at each stop of a tour from your phone, and sharing the numbers as an image.
 
-<!-- TODO: add a screenshot of the sales table screen (e.g. docs/screenshot.png) -->
+![Per-city merchandise sales table: one row per item with stock and units sold at each tour stop, columns showing city, date and venue capacity, plus a share button](docs/screenshots/sales-table.png)
+
+<sub>Screenshot from the Expo web build at tablet width; on a phone the city columns scroll horizontally.</sub>
 
 This is the mobile half of a pair of companion projects. The Next.js web dashboard, with sales forecasting and Square catalog management, is [merch-predictor](https://github.com/AaronMullan/merch-predictor).
 
