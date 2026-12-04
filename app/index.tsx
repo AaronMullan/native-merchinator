@@ -1,26 +1,89 @@
 import { IconSymbol } from "@/components/ui/IconSymbol";
 import * as Sharing from "expo-sharing";
-import { useRef } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  ActivityIndicator,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { captureRef } from "react-native-view-shot";
 
 import { Column, Table } from "@/components/Table";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
-import { merchandise, cities as unsortedCities } from "@/data/merchandise";
+import { useColorScheme } from "@/hooks/useColorScheme";
+import { fetchForecast, money, type Forecast } from "@/lib/forecast";
 import { abbreviateCityName } from "@/utils/abbreviateCityName";
 
-// Sort cities by date ascending
-const cities = [...unsortedCities].sort((a, b) => a.date.localeCompare(b.date));
+// Upcoming-show predictions are green when stock covers them and red when it runs out.
+const palette = {
+  light: { good: "#047857", bad: "#B91C1C", muted: "#6B7280" },
+  dark: { good: "#34D399", bad: "#F87171", muted: "#9CA3AF" },
+};
 
-export default function SalesScreen() {
+export default function ForecastScreen() {
   const tableRef = useRef<View>(null);
+  const colors = palette[useColorScheme() ?? "light"];
+  const [forecast, setForecast] = useState<Forecast | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
 
-  // Table columns: first column is 'Item', second is 'Stock', then one for each city (sorted)
+  const load = useCallback(async () => {
+    try {
+      setForecast(await fetchForecast());
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Couldn't load the forecast");
+    }
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await load();
+    setRefreshing(false);
+  };
+
+  const handleShare = async () => {
+    try {
+      if (tableRef.current) {
+        const uri = await captureRef(tableRef, { format: "png", quality: 1 });
+        await Sharing.shareAsync(uri);
+      }
+    } catch (error) {
+      console.error("Error sharing table image:", error);
+    }
+  };
+
+  if (!forecast) {
+    return (
+      <SafeAreaView style={[styles.safeArea, styles.centered]}>
+        {error ? (
+          <ThemedView style={styles.centered}>
+            <ThemedText>Couldn&apos;t load the forecast: {error}</ThemedText>
+            <Pressable onPress={load} accessibilityRole="button">
+              <ThemedText type="link">Try again</ThemedText>
+            </Pressable>
+          </ThemedView>
+        ) : (
+          <ActivityIndicator accessibilityLabel="Loading forecast" />
+        )}
+      </SafeAreaView>
+    );
+  }
+
+  const muted = { fontSize: 12, color: colors.muted };
+
   const columns: Column[] = [
     {
-      key: "item",
+      key: "name",
       title: "Item",
       width: 180,
       renderHeader: () => <ThemedText type="defaultSemiBold">Item</ThemedText>,
@@ -31,58 +94,93 @@ export default function SalesScreen() {
       width: 80,
       renderHeader: () => <ThemedText type="defaultSemiBold">Stock</ThemedText>,
     },
-    ...cities.map((city) => ({
-      key: city.name,
-      title: city.name,
-      width: 120,
+    ...forecast.shows.map((show, index) => ({
+      key: show.date,
+      title: show.city,
+      width: 110,
       renderHeader: () => (
         <ThemedText style={{ textAlign: "center" }}>
           <ThemedText type="defaultSemiBold">
-            {abbreviateCityName(city.name)}
+            {abbreviateCityName(show.city)}
           </ThemedText>
           {"\n"}
-          <ThemedText style={{ fontSize: 12, color: "#888" }}>
-            {city.date}
-          </ThemedText>
+          <ThemedText style={muted}>{show.date}</ThemedText>
           {"\n"}
-          <ThemedText style={{ fontSize: 12, color: "#888" }}>
-            Cap: {city.capacity}
-          </ThemedText>
+          <ThemedText style={muted}>Cap: {show.capacity}</ThemedText>
+          {show.upcoming && (
+            <>
+              {"\n"}
+              <ThemedText style={[muted, { color: colors.good }]}>
+                Predicted
+              </ThemedText>
+            </>
+          )}
         </ThemedText>
       ),
+      renderCell: (row: Record<string, any>) => {
+        const cell = row.cells[index];
+        if (!show.upcoming) {
+          return <ThemedText>{cell.units}</ThemedText>;
+        }
+        return (
+          <ThemedText
+            type="defaultSemiBold"
+            style={{ color: cell.covered ? colors.good : colors.bad }}
+          >
+            {cell.units}
+          </ThemedText>
+        );
+      },
     })),
+    {
+      key: "finalStock",
+      title: "Final stock",
+      width: 100,
+      renderHeader: () => (
+        <ThemedText type="defaultSemiBold">Final stock</ThemedText>
+      ),
+      renderCell: (row: Record<string, any>) => (
+        <ThemedText
+          type="defaultSemiBold"
+          style={{ color: row.finalStock < 0 ? colors.bad : colors.good }}
+        >
+          {row.finalStock}
+        </ThemedText>
+      ),
+    },
+    {
+      key: "missedRevenue",
+      title: "Missed",
+      width: 100,
+      renderHeader: () => <ThemedText type="defaultSemiBold">Missed</ThemedText>,
+      renderCell: (row: Record<string, any>) => (
+        <ThemedText style={row.missedRevenue > 0 ? { color: colors.bad } : undefined}>
+          {money(row.missedRevenue)}
+        </ThemedText>
+      ),
+    },
   ];
-
-  // Table data: one row per merchandise item
-  const data = merchandise.map((item) => {
-    const row: Record<string, any> = { item: item.name, stock: item.stock };
-    cities.forEach((city) => {
-      row[city.name] = city.sales ? city.sales[item.name] ?? 0 : 0;
-    });
-    return row;
-  });
-
-  const handleShare = async () => {
-    try {
-      if (tableRef.current) {
-        const uri = await captureRef(tableRef, {
-          format: "png",
-          quality: 1,
-        });
-        await Sharing.shareAsync(uri);
-      }
-    } catch (error) {
-      console.error("Error sharing table image:", error);
-    }
-  };
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.scrollContent}>
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+      >
         <ThemedView style={styles.container}>
-          <ThemedText type="title">Per-City Merchandise Sales</ThemedText>
+          <ThemedText type="title">Tour Merch Forecast</ThemedText>
+          <ThemedText style={muted}>
+            Live from a Square sandbox via merch-predictor · today is {forecast.today}.
+            Past shows show units sold; upcoming shows are predicted from them.
+          </ThemedText>
+          {error && (
+            <ThemedText style={{ color: colors.bad }}>
+              Couldn&apos;t refresh: {error}
+            </ThemedText>
+          )}
           <ScrollView
             horizontal
+            style={{ flexGrow: 0 }}
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={{ alignItems: "flex-start" }}
           >
@@ -91,16 +189,26 @@ export default function SalesScreen() {
               collapsable={false}
               style={{ alignSelf: "flex-start", width: "auto" }}
             >
-              <Table columns={columns} data={data} />
+              <Table columns={columns} data={forecast.rows} />
             </View>
           </ScrollView>
-          <View style={styles.shareIconRow}>
+          <View style={styles.footerRow}>
+            <ThemedText>
+              Predicted revenue{" "}
+              <ThemedText type="defaultSemiBold">
+                {money(forecast.predictedRevenue)}
+              </ThemedText>
+              {forecast.missedRevenue > 0 && (
+                <>
+                  {" · "}missed to stock-outs{" "}
+                  <ThemedText type="defaultSemiBold" style={{ color: colors.bad }}>
+                    {money(forecast.missedRevenue)}
+                  </ThemedText>
+                </>
+              )}
+            </ThemedText>
             <Pressable onPress={handleShare} accessibilityLabel="Share table">
-              <IconSymbol
-                name="square.and.arrow.up"
-                size={32}
-                color="#0a7ea4"
-              />
+              <IconSymbol name="square.and.arrow.up" size={32} color="#0a7ea4" />
             </Pressable>
           </View>
         </ThemedView>
@@ -113,6 +221,12 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
   },
+  centered: {
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 12,
+    padding: 16,
+  },
   scrollContent: {
     flexGrow: 1,
   },
@@ -121,12 +235,11 @@ const styles = StyleSheet.create({
     padding: 16,
     gap: 16,
   },
-  shareIconContainer: {
-    alignItems: "center",
-    marginTop: 16,
-  },
-  shareIconRow: {
+  footerRow: {
     flexDirection: "row",
-    justifyContent: "flex-end",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: 16,
+    flexWrap: "wrap",
   },
 });
