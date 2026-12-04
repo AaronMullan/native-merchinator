@@ -8,6 +8,7 @@ export type Column = {
   title: string;
   width?: DimensionValue;
   renderHeader?: () => React.ReactNode;
+  renderCell?: (row: Record<string, any>) => React.ReactNode;
 };
 
 type TableProps = {
@@ -58,7 +59,11 @@ export function Table({ columns, data }: TableProps) {
                 },
               ]}
             >
-              <ThemedText>{row[column.key]}</ThemedText>
+              {column.renderCell ? (
+                column.renderCell(row)
+              ) : (
+                <ThemedText>{row[column.key]}</ThemedText>
+              )}
             </View>
           ))}
         </View>

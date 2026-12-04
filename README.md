@@ -1,16 +1,17 @@
 # Native Merchinator
 
-A React Native (Expo) app for checking a band's merch sales at each stop of a tour from your phone, and sharing the numbers as an image.
+A React Native (Expo) app for checking a band's tour merch from your phone: units sold at each past show, predicted sales for upcoming shows, and which items will run out. The numbers come live from Square through [merch-predictor](https://github.com/AaronMullan/merch-predictor), and the table can be shared as an image.
 
-![Per-city merchandise sales table: one row per item with stock and units sold at each tour stop, columns showing city, date and venue capacity, plus a share button](docs/screenshots/sales-table.png)
+![Tour merch forecast table: one row per item with current stock, units sold at six past shows, and predicted units for upcoming shows in green, or red where the item runs out, with predicted and missed revenue below](docs/screenshots/forecast-table.png)
 
-<sub>Screenshot from the Expo web build at tablet width; on a phone the city columns scroll horizontally.</sub>
+<sub>Screenshot from the Expo web build with Square sandbox data; on a phone the show columns scroll horizontally.</sub>
 
-This is the mobile half of a pair of companion projects. The Next.js web dashboard, with sales forecasting and Square catalog management, is [merch-predictor](https://github.com/AaronMullan/merch-predictor).
+This is the mobile half of a pair of companion projects. The Next.js web dashboard, which computes the forecast and manages the Square catalog, is [merch-predictor](https://github.com/AaronMullan/merch-predictor).
 
 ## Features
 
-- **Per-city sales table.** One row per merch item, showing current stock and units sold at each tour stop. Columns are sorted by show date, and each header shows the city, date and venue capacity.
+- **Tour forecast table.** One row per merch item (each variation separately), with its current Square stock, units sold at each past show, and predicted units at each upcoming show. Predictions are green when stock covers them and red once the item runs out. Each column header shows the city, date and venue capacity, and the last columns show final stock and revenue lost to stock-outs.
+- **Live data.** The app reads merch-predictor's `GET /api/forecast` on launch and on pull-to-refresh, so it shows whatever is in Square right now.
 - **Share as image.** A share button captures the table as a PNG and opens the native share sheet.
 - **Light and dark mode.** Table rows and text follow the system color scheme.
 - **Runs on iOS, Android and web** through Expo.
@@ -18,9 +19,9 @@ This is the mobile half of a pair of companion projects. The Next.js web dashboa
 ## Technical highlights
 
 - **Screenshot-to-share pipeline.** `react-native-view-shot`'s `captureRef` renders the table view to a PNG, and `expo-sharing` hands the file to the OS share sheet (`app/index.tsx`).
-- **Configurable table component.** `components/Table.tsx` takes a list of column definitions (key, width, optional `renderHeader` function) plus row data, so the same component renders any tabular data with custom headers.
+- **Configurable table component.** `components/Table.tsx` takes a list of column definitions (key, width, optional `renderHeader` and `renderCell` functions) plus row data, so the same component renders any tabular data with custom headers and cells.
+- **Thin client over a shared API.** The forecast math lives once, in merch-predictor. This app only fetches and displays it (`lib/forecast.ts`), with loading, error and retry states.
 - **Theme-aware styling.** Alternating row colors are picked from `useColorScheme()` with light and dark palettes chosen for contrast.
-- **Frozen-column table (in progress).** `components/StickyTable.tsx` keeps the item column fixed while city columns scroll horizontally, syncing vertical scroll between the two panes and measuring row heights with `onLayout` so they stay aligned. It is not used by a screen yet.
 - **File-based routing.** Screens live under `app/` and use Expo Router with typed routes.
 
 ## Tech stack
@@ -33,11 +34,11 @@ This is the mobile half of a pair of companion projects. The Next.js web dashboa
 
 ## Status
 
-Early stage. The sales table is the app's only screen. The app reads sample tour data from `data/merchandise.ts` and does not yet connect to Square. `data/square/` holds example catalog and customer seed files (fake data) in Square API format that the app does not use yet.
+The forecast table is the app's only screen, and it is read-only: items are managed in merch-predictor. It has been run in the Expo web build; it has not been tested on a physical device in this version.
 
 ## Running locally
 
-Requires Node.js 18+ and npm. No environment variables are needed.
+Requires Node.js 18+ and npm. By default the app reads the public merch-predictor demo at `https://merch-predictor.vercel.app`. To use another deployment, or one running locally, set `EXPO_PUBLIC_MERCH_API_URL` (for example `EXPO_PUBLIC_MERCH_API_URL=http://localhost:3000`). A local merch-predictor only serves the forecast without sign-in when it runs with `DEMO_MODE=true`.
 
 ```bash
 git clone https://github.com/AaronMullan/native-merchinator.git
