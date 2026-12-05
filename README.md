@@ -8,6 +8,10 @@ A React Native (Expo) app for checking a band's tour merch from your phone: unit
 
 <sub>Screenshot from the Expo web build with Square sandbox data; on a phone the show columns scroll horizontally.</sub>
 
+<img src="docs/screenshots/ios-simulator.png" width="280" alt="The same forecast running in Expo Go on an iPhone 17 simulator: title, item and stock columns, the first show column, predicted revenue of $3,860 with $690 missed to stock-outs, and a share button">
+
+<sub>The same app in Expo Go on the iOS simulator (iPhone 17), loading the live forecast from merch-predictor.</sub>
+
 This is the mobile half of a pair of companion projects. The Next.js web dashboard, which computes the forecast and manages the Square catalog, is [merch-predictor](https://github.com/AaronMullan/merch-predictor).
 
 ## Features
