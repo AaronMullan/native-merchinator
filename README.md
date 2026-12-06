@@ -38,7 +38,9 @@ This is the mobile half of a pair of companion projects. The Next.js web dashboa
 - Expo SDK 53, Expo Router
 - react-native-view-shot, expo-sharing
 - react-native-reanimated, react-native-gesture-handler
-- ESLint (`eslint-config-expo`)
+- AsyncStorage for the offline copy of the last forecast
+- Jest (`jest-expo`) and React Native Testing Library
+- ESLint (`eslint-config-expo`), GitHub Actions CI
 
 ## Status
 
@@ -57,4 +59,4 @@ npx expo start
 
 From the Expo CLI, press `i` for the iOS simulator, `a` for an Android emulator, `w` for the web, or scan the QR code with [Expo Go](https://expo.dev/go) on a device.
 
-Lint with `npm run lint`.
+Lint with `npm run lint`, and test with `npm test`. The tests in `__tests__/` cover loading, error and retry, a malformed response, cell colours and the offline cache, with `fetch` mocked.
