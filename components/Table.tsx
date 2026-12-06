@@ -3,20 +3,21 @@ import { ThemedView } from "@/components/ThemedView";
 import { useColorScheme } from "@/hooks/useColorScheme";
 import { DimensionValue, StyleSheet, View } from "react-native";
 
-export type Column = {
+export type Column<Row> = {
   key: string;
   title: string;
   width?: DimensionValue;
   renderHeader?: () => React.ReactNode;
-  renderCell?: (row: Record<string, any>) => React.ReactNode;
+  renderCell: (row: Row) => React.ReactNode;
 };
 
-type TableProps = {
-  columns: Column[];
-  data: Record<string, any>[];
+type TableProps<Row extends { id: string }> = {
+  columns: Column<Row>[];
+  data: Row[];
 };
 
-export function Table({ columns, data }: TableProps) {
+// Rows are keyed by their id, so React keeps each row's state when the data refreshes.
+export function Table<Row extends { id: string }>({ columns, data }: TableProps<Row>) {
   const colorScheme = useColorScheme() ?? "light";
   // Accessible alternating row backgrounds
   const rowBg =
@@ -45,7 +46,7 @@ export function Table({ columns, data }: TableProps) {
       {/* Rows */}
       {data.map((row, rowIndex) => (
         <View
-          key={rowIndex}
+          key={row.id}
           style={[styles.row, rowIndex !== data.length - 1 && styles.rowBorder]}
         >
           {columns.map((column) => (
@@ -59,11 +60,7 @@ export function Table({ columns, data }: TableProps) {
                 },
               ]}
             >
-              {column.renderCell ? (
-                column.renderCell(row)
-              ) : (
-                <ThemedText>{row[column.key]}</ThemedText>
-              )}
+              {column.renderCell(row)}
             </View>
           ))}
         </View>
@@ -95,8 +92,6 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: "#E5E5E5",
   },
-  evenRow: {},
-  oddRow: {},
   cell: {
     padding: 12,
     alignItems: "flex-start",

@@ -16,7 +16,7 @@ import { Column, Table } from "@/components/Table";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { useColorScheme } from "@/hooks/useColorScheme";
-import { fetchForecast, money, type Forecast } from "@/lib/forecast";
+import { fetchForecast, money, type Forecast, type ForecastRow } from "@/lib/forecast";
 import { loadCachedForecast, saveCachedForecast } from "@/lib/forecast-cache";
 import { abbreviateCityName } from "@/utils/abbreviateCityName";
 
@@ -96,18 +96,20 @@ export default function ForecastScreen() {
 
   const muted = { fontSize: 12, color: colors.muted };
 
-  const columns: Column[] = [
+  const columns: Column<ForecastRow>[] = [
     {
       key: "name",
       title: "Item",
       width: 180,
       renderHeader: () => <ThemedText type="defaultSemiBold">Item</ThemedText>,
+      renderCell: (row) => <ThemedText>{row.name}</ThemedText>,
     },
     {
       key: "stock",
       title: "Stock",
       width: 80,
       renderHeader: () => <ThemedText type="defaultSemiBold">Stock</ThemedText>,
+      renderCell: (row) => <ThemedText>{row.stock}</ThemedText>,
     },
     ...forecast.shows.map((show, index) => ({
       key: show.date,
@@ -132,7 +134,7 @@ export default function ForecastScreen() {
           )}
         </ThemedText>
       ),
-      renderCell: (row: Record<string, any>) => {
+      renderCell: (row: ForecastRow) => {
         const cell = row.cells[index];
         if (!show.upcoming) {
           return <ThemedText>{cell.units}</ThemedText>;
@@ -154,7 +156,7 @@ export default function ForecastScreen() {
       renderHeader: () => (
         <ThemedText type="defaultSemiBold">Final stock</ThemedText>
       ),
-      renderCell: (row: Record<string, any>) => (
+      renderCell: (row: ForecastRow) => (
         <ThemedText
           type="defaultSemiBold"
           style={{ color: row.finalStock < 0 ? colors.bad : colors.good }}
@@ -168,7 +170,7 @@ export default function ForecastScreen() {
       title: "Missed",
       width: 100,
       renderHeader: () => <ThemedText type="defaultSemiBold">Missed</ThemedText>,
-      renderCell: (row: Record<string, any>) => (
+      renderCell: (row: ForecastRow) => (
         <ThemedText style={row.missedRevenue > 0 ? { color: colors.bad } : undefined}>
           {money(row.missedRevenue)}
         </ThemedText>
