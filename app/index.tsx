@@ -3,6 +3,8 @@ import * as Sharing from "expo-sharing";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  Alert,
+  Platform,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -18,6 +20,11 @@ import { ThemedView } from "@/components/ThemedView";
 import { useColorScheme } from "@/hooks/useColorScheme";
 import { fetchForecast, money, type Forecast } from "@/lib/forecast";
 import { abbreviateCityName } from "@/utils/abbreviateCityName";
+
+// Sharing captures the table as an image and opens the system share sheet. Neither
+// react-native-view-shot nor expo-sharing can do that in a browser, so the web build
+// doesn't offer it.
+const canShare = Platform.OS !== "web";
 
 // Upcoming-show predictions are green when stock covers them and red when it runs out.
 const palette = {
@@ -53,12 +60,20 @@ export default function ForecastScreen() {
 
   const handleShare = async () => {
     try {
+      if (!(await Sharing.isAvailableAsync())) {
+        Alert.alert("Can't share", "Sharing isn't available on this device.");
+        return;
+      }
       if (tableRef.current) {
         const uri = await captureRef(tableRef, { format: "png", quality: 1 });
-        await Sharing.shareAsync(uri);
+        await Sharing.shareAsync(uri, { mimeType: "image/png" });
       }
-    } catch (error) {
-      console.error("Error sharing table image:", error);
+    } catch (err) {
+      console.error("Error sharing table image:", err);
+      Alert.alert(
+        "Couldn't share the table",
+        err instanceof Error ? err.message : "Something went wrong."
+      );
     }
   };
 
@@ -207,9 +222,15 @@ export default function ForecastScreen() {
                 </>
               )}
             </ThemedText>
-            <Pressable onPress={handleShare} accessibilityLabel="Share table">
-              <IconSymbol name="square.and.arrow.up" size={32} color="#0a7ea4" />
-            </Pressable>
+            {canShare && (
+              <Pressable
+                onPress={handleShare}
+                accessibilityRole="button"
+                accessibilityLabel="Share table as an image"
+              >
+                <IconSymbol name="square.and.arrow.up" size={32} color="#0a7ea4" />
+              </Pressable>
+            )}
           </View>
         </ThemedView>
       </ScrollView>
