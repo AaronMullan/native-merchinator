@@ -18,7 +18,7 @@ This is the mobile half of a pair of companion projects. The Next.js web dashboa
 
 - **Tour forecast table.** One row per merch item (each variation separately), with its current Square stock, units sold at each past show, and predicted units at each upcoming show. Predictions are green when stock covers them and red once the item runs out. Each column header shows the city, date and venue capacity, and the last columns show final stock and revenue lost to stock-outs.
 - **Live data.** The app reads merch-predictor's `GET /api/forecast` on launch and on pull-to-refresh, so it shows whatever is in Square right now.
-- **Share as image.** A share button captures the table as a PNG and opens the native share sheet.
+- **Share as image.** On iOS and Android, a share button captures the table as a PNG and opens the native share sheet. The web build hides it, because browsers can't capture a native view.
 - **Light and dark mode.** Table rows and text follow the system color scheme.
 - **Runs on iOS, Android and web** through Expo.
 
