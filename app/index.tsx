@@ -19,6 +19,7 @@ import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { useColorScheme } from "@/hooks/useColorScheme";
 import { fetchForecast, money, type Forecast } from "@/lib/forecast";
+import { loadCachedForecast, saveCachedForecast } from "@/lib/forecast-cache";
 import { abbreviateCityName } from "@/utils/abbreviateCityName";
 
 // Sharing captures the table as an image and opens the system share sheet. Neither
@@ -36,19 +37,33 @@ export default function ForecastScreen() {
   const tableRef = useRef<View>(null);
   const colors = palette[useColorScheme() ?? "light"];
   const [forecast, setForecast] = useState<Forecast | null>(null);
+  const [fetchedAt, setFetchedAt] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const hasLiveData = useRef(false);
 
   const load = useCallback(async () => {
     try {
-      setForecast(await fetchForecast());
+      const fresh = await fetchForecast();
+      const now = new Date().toISOString();
+      hasLiveData.current = true;
+      setForecast(fresh);
+      setFetchedAt(now);
       setError(null);
+      saveCachedForecast({ forecast: fresh, fetchedAt: now });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't load the forecast");
     }
   }, []);
 
   useEffect(() => {
+    // Show the last forecast straight away, then replace it with a live one.
+    loadCachedForecast().then((cached) => {
+      if (cached && !hasLiveData.current) {
+        setForecast(cached.forecast);
+        setFetchedAt(cached.fetchedAt);
+      }
+    });
     load();
   }, [load]);
 
@@ -188,9 +203,12 @@ export default function ForecastScreen() {
             Live from a Square sandbox via merch-predictor · today is {forecast.today}.
             Past shows show units sold; upcoming shows are predicted from them.
           </ThemedText>
+          {fetchedAt && (
+            <ThemedText style={muted}>Last updated {formatTime(fetchedAt)}</ThemedText>
+          )}
           {error && (
             <ThemedText style={{ color: colors.bad }}>
-              Couldn&apos;t refresh: {error}
+              Couldn&apos;t refresh, so this is the last forecast that loaded: {error}
             </ThemedText>
           )}
           <ScrollView
@@ -237,6 +255,9 @@ export default function ForecastScreen() {
     </SafeAreaView>
   );
 }
+
+const formatTime = (iso: string) =>
+  new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 
 const styles = StyleSheet.create({
   safeArea: {
