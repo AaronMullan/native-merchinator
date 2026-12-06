@@ -6,9 +6,5 @@ module.exports = defineConfig([
   expoConfig,
   {
     ignores: ["dist/*"],
-    rules: {
-      quotes: ["error", "single"],
-      "jsx-quotes": ["error", "prefer-single"],
-    },
   },
 ]);
