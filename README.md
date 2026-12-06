@@ -1,5 +1,7 @@
 # Native Merchinator
 
+[![CI](https://github.com/AaronMullan/native-merchinator/actions/workflows/ci.yml/badge.svg)](https://github.com/AaronMullan/native-merchinator/actions/workflows/ci.yml)
+
 **Live demo: [native-merchinator.vercel.app](https://native-merchinator.vercel.app)**, the Expo web build. To run it on a phone, see [Running locally](#running-locally).
 
 A React Native (Expo) app for checking a band's tour merch from your phone: units sold at each past show, predicted sales for upcoming shows, and which items will run out. The numbers come live from Square through [merch-predictor](https://github.com/AaronMullan/merch-predictor), and the table can be shared as an image.
