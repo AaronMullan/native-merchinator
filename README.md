@@ -1,5 +1,7 @@
 # Native Merchinator
 
+[![CI](https://github.com/AaronMullan/native-merchinator/actions/workflows/ci.yml/badge.svg)](https://github.com/AaronMullan/native-merchinator/actions/workflows/ci.yml)
+
 **Live demo: [native-merchinator.vercel.app](https://native-merchinator.vercel.app)**, the Expo web build. To run it on a phone, see [Running locally](#running-locally).
 
 A React Native (Expo) app for checking a band's tour merch from your phone: units sold at each past show, predicted sales for upcoming shows, and which items will run out. The numbers come live from Square through [merch-predictor](https://github.com/AaronMullan/merch-predictor), and the table can be shared as an image.
@@ -18,7 +20,7 @@ This is the mobile half of a pair of companion projects. The Next.js web dashboa
 
 - **Tour forecast table.** One row per merch item (each variation separately), with its current Square stock, units sold at each past show, and predicted units at each upcoming show. Predictions are green when stock covers them and red once the item runs out. Each column header shows the city, date and venue capacity, and the last columns show final stock and revenue lost to stock-outs.
 - **Live data.** The app reads merch-predictor's `GET /api/forecast` on launch and on pull-to-refresh, so it shows whatever is in Square right now.
-- **Share as image.** A share button captures the table as a PNG and opens the native share sheet.
+- **Share as image.** On iOS and Android, a share button captures the table as a PNG and opens the native share sheet. The web build hides it, because browsers can't capture a native view.
 - **Light and dark mode.** Table rows and text follow the system color scheme.
 - **Runs on iOS, Android and web** through Expo.
 
